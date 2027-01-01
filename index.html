@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Executive Tycoon</title>
+<meta name="claude:search" content="Executive Tycoon is a browser idle and clicker game about running a business empire. Tap to close deals, manage a credit card with a limit that upgrades as you spend, buy businesses, lifestyle status items, crypto, rental assets, and loans, and track earnings and spending in a ledger. Dark green and brass styling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0d1b17;--panel:#142a24;--raised:#1b3730;--line:#2a4a41;--text:#efe6cf;--muted:#9bb0a6;--brass:#c9a55c;--red:#e0694f;--green:#8fd0a4}
+html,body{min-height:100%}
+body{margin:0;background:var(--ink);color:var(--text);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.serif{font-family:Newsreader,Georgia,serif}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:20px 20px 6px;max-width:820px;margin:0 auto}
+.brand{font:600 26px/1 Newsreader,Georgia,serif;letter-spacing:-.01em}
+.brand span{color:var(--brass)}
+.nw{text-align:right}
+.nw .k{font-size:13px;color:var(--muted)}
+.nw .v{font:600 24px/1.1 Newsreader,Georgia,serif;font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:18px;flex-wrap:wrap;max-width:820px;margin:0 auto;padding:4px 20px 12px;font-size:14px;color:var(--muted)}
+.strip b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--ink);border-bottom:1px solid var(--line)}
+nav .in{max-width:820px;margin:0 auto;display:flex;overflow-x:auto;padding:0 12px;gap:2px;scrollbar-width:none}
+nav .in::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:none;border:0;color:var(--muted);padding:14px 12px;font:600 15px Figtree,sans-serif;cursor:pointer;border-bottom:2px solid transparent}
+nav button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--brass)}
+nav button:focus-visible,.btn:focus-visible,.tap:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+main{max-width:820px;margin:0 auto;padding:20px}
+.panel{display:none}
+.panel.on{display:block}
+h2{font:600 28px/1.15 Newsreader,Georgia,serif;margin:0 0 6px}
+h3{font:600 19px/1.2 Newsreader,Georgia,serif;margin:0 0 4px}
+.lede{color:var(--muted);margin:0 0 18px;font-size:15px}
+.block{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+.num{font-variant-numeric:tabular-nums}
+.btn{font:600 15px Figtree,sans-serif;background:var(--brass);color:#1b1505;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.on{background:var(--brass);color:#1b1505}
+.btn small{font-weight:500;opacity:.85}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-child{border-top:0;padding-top:4px}
+.info{flex:1 1 200px;min-width:0}
+.name{font-weight:600}
+.count{color:var(--brass);font-weight:600;margin-left:6px;font-variant-numeric:tabular-nums}
+.desc{color:var(--muted);font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:8px;background:var(--raised);border-radius:99px;overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--brass);border-radius:99px;transition:width .3s}
+.bar i.hot{background:var(--red)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--raised);border-radius:12px;padding:12px 14px}
+.stat .v{font:600 21px/1.2 Newsreader,Georgia,serif;font-variant-numeric:tabular-nums}
+.stat .k{font-size:13px;color:var(--muted)}
+.card-vis{position:relative;aspect-ratio:1.586;width:100%;max-width:440px;margin:0 auto 18px;border-radius:18px;padding:22px 24px;color:#f4ecd8;background:var(--cbg);box-shadow:0 22px 40px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transition:background .4s}
+.card-vis::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px);pointer-events:none}
+.card-vis > *{position:relative}
+.card-top{display:flex;justify-content:space-between;align-items:center}
+.chip{width:44px;height:32px;border-radius:6px;background:linear-gradient(135deg,#e8c97f,#9c7a33)}
+.tier{font:600 17px Newsreader,Georgia,serif}
+.cnum{font:500 19px/1 Figtree,sans-serif;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.card-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.holder{font-size:14px;opacity:.85}
+.cbal{font:600 22px Newsreader,Georgia,serif;font-variant-numeric:tabular-nums;text-align:right}
+.c0{--cbg:#2d5a4d}.c1{--cbg:#7d5f27}.c2{--cbg:#56606f}.c3{--cbg:#121212;color:#dcb968}.c4{--cbg:#2f3a4a}.c5{--cbg:#3b1426}
+.tapwrap{display:flex;justify-content:center;margin:10px 0 8px}
+.tap{width:200px;height:200px;border-radius:50%;border:8px solid var(--brass);background:radial-gradient(circle at 35% 30%,#24493f,#142a24);color:var(--text);cursor:pointer;font:600 24px/1.1 Newsreader,Georgia,serif;transition:transform .08s;padding:0}
+.tap:active{transform:scale(.96)}
+.tap small{display:block;font:500 15px Figtree,sans-serif;color:var(--muted);margin-top:6px}
+.float{position:fixed;pointer-events:none;font:600 22px Newsreader,Georgia,serif;color:var(--green);animation:rise .9s ease-out forwards;z-index:20}
+@keyframes rise{to{transform:translateY(-70px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.float{animation:none;opacity:0}.tap{transition:none}}
+.toasts{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:30;width:min(92vw,420px)}
+.toast{background:var(--text);color:var(--ink);padding:12px 14px;border-radius:10px;font-size:14px;font-weight:500;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.feed{max-height:320px;overflow-y:auto}
+.feed div{padding:8px 0;border-top:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.feed div:first-child{border-top:0}
+.feed time{color:var(--muted);white-space:nowrap;font-size:12px;padding-top:2px}
+.ach{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);opacity:.45}
+.ach:first-child{border-top:0}
+.ach.done{opacity:1}
+.ach.done .name{color:var(--brass)}
+.reset{margin-top:16px}
+@media (max-width:560px){.grid3{grid-template-columns:1fr 1fr}.grid3 .stat:last-child{grid-column:span 2}.tap{width:180px;height:180px}.brand{font-size:22px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">Executive <span>Tycoon</span></div>
+  <div class="nw"><div class="k">Net worth</div><div class="v" id="hdr-nw">$0.00</div></div>
+</header>
+<div class="strip">
+  <span>Cash <b id="hdr-cash">$0.00</b></span>
+  <span>Owed <b id="hdr-owed">$0.00</b></span>
+  <span>Income <b id="hdr-inc">$0.00/s</b></span>
+</div>
+
+<nav class="tabs" role="tablist">
+  <div class="in">
+    <button role="tab" data-act="tab" data-tab="card" aria-selected="true">Card</button>
+    <button role="tab" data-act="tab" data-tab="biz" aria-selected="false">Business</button>
+    <button role="tab" data-act="tab" data-tab="spend" aria-selected="false">Spend</button>
+    <button role="tab" data-act="tab" data-tab="crypto" aria-selected="false">Crypto</button>
+    <button role="tab" data-act="tab" data-tab="assets" aria-selected="false">Assets</button>
+    <button role="tab" data-act="tab" data-tab="loans" aria-selected="false">Loans</button>
+    <button role="tab" data-act="tab" data-tab="ledger" aria-selected="false">Ledger</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- CARD -->
+  <section class="panel on" id="tab-card">
+    <div class="card-vis c0" id="cardvis">
+      <div class="card-top"><div class="chip"></div><div class="tier" id="card-tier">Classic</div></div>
+      <div class="cnum">4417 &nbsp;&bull;&bull;&bull;&bull; &nbsp;&bull;&bull;&bull;&bull; &nbsp;0923</div>
+      <div class="card-bot">
+        <div class="holder">Mr. Executive</div>
+        <div class="cbal"><span id="card-bal">$0.00</span><div class="small" style="opacity:.8;font-family:Figtree,sans-serif">owed of <span id="card-limit">$1,000</span></div></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="grid3">
+        <div class="stat"><div class="k">Owed on card</div><div class="v" id="card-owed">$0.00</div></div>
+        <div class="stat"><div class="k">Available credit</div><div class="v" id="card-avail">$1,000</div></div>
+        <div class="stat"><div class="k">Cash on hand</div><div class="v" id="card-cash">$0.00</div></div>
+      </div>
+      <div class="bar"><i id="card-fill"></i></div>
+      <p class="small muted" style="margin:6px 0 0">Purchases go on your card. Deals pay cash. Pay the card to free up credit.</p>
+    </div>
+
+    <div class="block" style="text-align:center">
+      <div class="tapwrap">
+        <button class="tap" data-act="tap" id="tapbtn" aria-label="Close a deal">Close a deal<small id="tap-val">+$1.00 per deal</small></button>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Paying the card</h3>
+      <p class="desc" style="margin:0 0 12px">Clear the balance from cash. Autopay settles it automatically as cash comes in.</p>
+      <div class="acts">
+        <button class="btn" data-act="payAll" id="pay-all">Pay card in full</button>
+        <button class="btn ghost" data-act="autopay" id="autopay">Autopay off</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Card upgrade</h3>
+      <p class="desc" style="margin:0" id="up-text">Spend on the card to qualify.</p>
+      <div class="bar"><i id="up-fill"></i></div>
+      <div class="acts" style="margin-top:10px">
+        <button class="btn" data-act="upgrade" id="up-btn" disabled>Upgrade</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUSINESS -->
+  <section class="panel" id="tab-biz">
+    <h2>Business</h2>
+    <p class="lede">Businesses pay cash every second. Each new one costs more than the last.</p>
+    <div class="block">
+      <div class="row">
+        <div class="info">
+          <div class="name">Sales training <span class="count" id="pitch-lvl">0</span></div>
+          <div class="desc">Every deal you close earns more. Currently <span id="pitch-power">+$1.00</span> per deal.</div>
+        </div>
+        <button class="btn" data-act="pitch" id="pitch-btn"><span>Train</span> <small id="pitch-cost">$50.00</small></button>
+      </div>
+    </div>
+    <div class="block" id="biz-list"></div>
+  </section>
+
+  <!-- SPEND -->
+  <section class="panel" id="tab-spend">
+    <h2>Spend</h2>
+    <p class="lede">Status purchases boost everything you earn. Each one is a one-time buy on your card. Current boost: <b id="status-pct">+0%</b></p>
+    <div class="block">
+      <h3>Car</h3>
+      <p class="desc" style="margin:0 0 6px">One car at a time. Trading up gives half the old price back.</p>
+      <div id="car-list"></div>
+    </div>
+    <div class="block">
+      <h3>Home</h3>
+      <p class="desc" style="margin:0 0 6px">Where you live. Trade up any time, half the old price back.</p>
+      <div id="home-list"></div>
+    </div>
+    <div class="block">
+      <h3>Status items</h3>
+      <div id="item-list"></div>
+    </div>
+  </section>
+
+  <!-- CRYPTO -->
+  <section class="panel" id="tab-crypto">
+    <h2>Crypto</h2>
+    <p class="lede">Prices move every few seconds. Buys go on your card. Sales pay cash.</p>
+    <div id="coin-list"></div>
+  </section>
+
+  <!-- ASSETS -->
+  <section class="panel" id="tab-assets">
+    <h2>Assets</h2>
+    <p class="lede">Property pays rent every second. Each extra unit costs more. Selling returns 70% of what the last unit cost you.</p>
+    <div class="block" id="asset-list"></div>
+  </section>
+
+  <!-- LOANS -->
+  <section class="panel" id="tab-loans">
+    <h2>Loans</h2>
+    <p class="lede">Borrow cash to pay the card or buy more. Interest grows every minute until you repay it.</p>
+    <div class="block">
+      <div class="grid3">
+        <div class="stat"><div class="k">Outstanding</div><div class="v" id="loan-out">$0.00</div></div>
+        <div class="stat"><div class="k">Borrowing limit</div><div class="v" id="loan-cap">$0.00</div></div>
+        <div class="stat"><div class="k">Room left</div><div class="v" id="loan-room">$0.00</div></div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Interest: <span id="loan-rate">0.6% per minute</span>. Your limit grows with your card limit and passive income.</p>
+    </div>
+    <div class="block">
+      <h3>Borrow</h3>
+      <div class="acts" style="margin-top:10px">
+        <button class="btn" data-act="loan" data-amt="5000">Borrow $5,000</button>
+        <button class="btn" data-act="loan" data-amt="25000">Borrow $25,000</button>
+        <button class="btn" data-act="loan" data-amt="100000">Borrow $100,000</button>
+        <button class="btn" data-act="loan" data-amt="500000">Borrow $500,000</button>
+      </div>
+    </div>
+    <div class="block">
+      <h3>Repay</h3>
+      <div class="acts" style="margin-top:10px">
+        <button class="btn ghost" data-act="repay" data-frac="0.25">Repay 25%</button>
+        <button class="btn ghost" data-act="repay" data-frac="0.5">Repay 50%</button>
+        <button class="btn" data-act="repay" data-frac="1">Repay as much as possible</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEDGER -->
+  <section class="panel" id="tab-ledger">
+    <h2>Ledger</h2>
+    <p class="lede">Every dollar in and out, and where it went.</p>
+    <div class="block">
+      <div class="grid2">
+        <div class="stat"><div class="k">Earned, all time</div><div class="v good" id="l-earned">$0.00</div></div>
+        <div class="stat"><div class="k">Spent on card, all time</div><div class="v bad" id="l-spent">$0.00</div></div>
+        <div class="stat"><div class="k">Passive income per second</div><div class="v" id="l-passive">$0.00</div></div>
+        <div class="stat"><div class="k">Spent in last 60 seconds</div><div class="v" id="l-spent60">$0.00</div></div>
+        <div class="stat"><div class="k">From deals</div><div class="v" id="l-tap">$0.00</div></div>
+        <div class="stat"><div class="k">From businesses and rent</div><div class="v" id="l-inc">$0.00</div></div>
+        <div class="stat"><div class="k">Bonuses and rewards</div><div class="v" id="l-bonus">$0.00</div></div>
+        <div class="stat"><div class="k">Interest paid</div><div class="v bad" id="l-int">$0.00</div></div>
+        <div class="stat"><div class="k">Crypto realized profit</div><div class="v" id="l-real">$0.00</div></div>
+        <div class="stat"><div class="k">Deals closed</div><div class="v" id="l-taps">0</div></div>
+      </div>
+    </div>
+    <div class="block">
+      <h3>Your collection</h3>
+      <div id="collection" style="margin-top:8px"></div>
+    </div>
+    <div class="block">
+      <h3>Achievements</h3>
+      <div id="ach-list" style="margin-top:8px"></div>
+    </div>
+    <div class="block">
+      <h3>Activity</h3>
+      <div class="feed" id="feed" style="margin-top:8px"></div>
+    </div>
+    <div class="reset"><button class="btn ghost" data-act="reset" id="reset">Erase all progress</button></div>
+  </section>
+
+</main>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+"use strict";
+const KEY = "executive-tycoon-v1";
+const $ = id => document.getElementById(id);
+const nf0 = new Intl.NumberFormat("en-US", {maximumFractionDigits: 0});
+const nfc = new Intl.NumberFormat("en-US", {notation: "compact", maximumFractionDigits: 2});
+const money = n => { n = Number(n) || 0; const a = Math.abs(n); const s = a >= 1e6 ? nfc.format(a) : a >= 1000 ? nf0.format(a) : a.toFixed(2); return (n < 0 ? "-" : "") + "$" + s; };
+
+const TIERS = [
+  {name: "Classic",  limit: 1000,      need: 0,         css: "c0"},
+  {name: "Gold",     limit: 10000,     need: 5000,      css: "c1"},
+  {name: "Platinum", limit: 100000,    need: 60000,     css: "c2"},
+  {name: "Black",    limit: 1000000,   need: 800000,    css: "c3"},
+  {name: "Titanium", limit: 10000000,  need: 8000000,   css: "c4"},
+  {name: "Obsidian", limit: 100000000, need: 120000000, css: "c5"}
+];
+const BIZ = [
+  {id: "lemon",     name: "Lemonade Stand",   base: 50,      inc: 0.5,  desc: "Sweet margins, sunny corner."},
+  {id: "consult",   name: "Consulting Desk",  base: 300,     inc: 3,    desc: "Slide decks for hire."},
+  {id: "shop",      name: "Online Store",     base: 2000,    inc: 20,   desc: "Ships while you sleep."},
+  {id: "franchise", name: "Coffee Franchise", base: 15000,   inc: 110,  desc: "Three locations and a logo."},
+  {id: "startup",   name: "Tech Startup",     base: 120000,  inc: 750,  desc: "Pre-revenue, very promising."},
+  {id: "fund",      name: "Hedge Fund",       base: 1500000, inc: 6000, desc: "Other people's money, managed."}
+];
+const CARS = [
+  {id: "sedan",  name: "Used Sedan",   cost: 8000,    mult: 0.02, desc: "Gets you to the meeting."},
+  {id: "lux",    name: "Luxury Sedan", cost: 35000,   mult: 0.05, desc: "Leather seats, quiet engine."},
+  {id: "sports", name: "Sports Car",   cost: 120000,  mult: 0.08, desc: "Parks badly, arrives early."},
+  {id: "super",  name: "Supercar",     cost: 800000,  mult: 0.15, desc: "Turns heads at every valet."},
+  {id: "hyper",  name: "Hypercar",     cost: 5000000, mult: 0.3,  desc: "Limited run, unlimited ego."}
+];
+const HOMES = [
+  {id: "studio",  name: "Studio Flat",    cost: 20000,     mult: 0.01, desc: "Close to the office, barely."},
+  {id: "town",    name: "Townhouse",      cost: 150000,    mult: 0.03, desc: "Three floors and a garage."},
+  {id: "villa",   name: "Villa",          cost: 900000,    mult: 0.06, desc: "Pool, gardens, a long driveway."},
+  {id: "pent",    name: "Penthouse",      cost: 4000000,   mult: 0.12, desc: "City lights from the bath."},
+  {id: "mansion", name: "Mansion",        cost: 20000000,  mult: 0.25, desc: "A name on the gate."},
+  {id: "island",  name: "Private Island", cost: 100000000, mult: 0.5,  desc: "Nobody can reach you for a board call."}
+];
+const ITEMS = [
+  {id: "suit",    name: "Tailored Suit",        cost: 400,     mult: 0.02,  desc: "Walk in like you own the room."},
+  {id: "watch",   name: "Gold Wristwatch",      cost: 4000,    mult: 0.03,  desc: "Checking the time, expensively."},
+  {id: "handbag", name: "Designer Handbag",     cost: 2500,    mult: 0.015, desc: "Carried with a practiced shrug."},
+  {id: "wine",    name: "Wine Cellar",          cost: 12000,   mult: 0.03,  desc: "Vintages you never open."},
+  {id: "golf",    name: "Golf Club Membership", cost: 40000,   mult: 0.04,  desc: "Three holes deep in deals."},
+  {id: "chef",    name: "Private Chef",        cost: 90000,   mult: 0.05,  desc: "Dinners where deals close."},
+  {id: "art",     name: "Abstract Canvas",     cost: 250000,  mult: 0.07,  desc: "Bought for the investors."},
+  {id: "diamond", name: "Diamond Ring",        cost: 600000,  mult: 0.08,  desc: "Sparkles across the boardroom."},
+  {id: "famoff",  name: "Family Office",       cost: 2500000, mult: 0.12,  desc: "Your own investment team."}
+];
+const ASSETS = [
+  {id: "apt",    name: "Rental Apartment", base: 15000,    rent: 25,    desc: "Steady rent, occasional repairs."},
+  {id: "retail", name: "Retail Unit",      base: 160000,   rent: 200,   desc: "Foot traffic and a lease."},
+  {id: "ware",   name: "Warehouse",        base: 500000,   rent: 600,   desc: "Boxes, pallets, predictable margins."},
+  {id: "office", name: "Office Block",     base: 1400000,  rent: 1800,  desc: "Full of people on laptops."},
+  {id: "hotel",  name: "Boutique Hotel",   base: 5000000,  rent: 7000,  desc: "Guests check out, cash checks in."},
+  {id: "tower",  name: "Skyscraper Floor", base: 12000000, rent: 18000, desc: "Your name on the lobby sign."}
+];
+const COINS = [
+  {id: "zap",  sym: "ZAP",  name: "ZapCoin",    base: 12,  vol: 0.003},
+  {id: "nova", sym: "NVA",  name: "Nova Token", base: 180, vol: 0.008},
+  {id: "moon", sym: "MOON", name: "Moondog",    base: 4,   vol: 0.025}
+];
+const LOANS_RATE_MIN = 0.006;
+const CARD_RATE_S = 0.0002;
+const LOAN_RATE_S = 0.0001;
+
+const EVENTS = [
+  {t: "Client bonus pays out", f() { const a = Math.max(100, income() * 120); S.cash += a; S.earned += a; S.earnedBonus += a; log(`Client bonus paid ${money(a)}`, "good"); toast(`Client bonus: +${money(a)}`); }},
+  {t: "Card rewards", f() { const a = Math.min(25000, Math.max(5, S.lifeSpent * 0.005)); S.cash += a; S.earned += a; S.earnedBonus += a; log(`Card rewards: +${money(a)}`, "good"); toast(`Card rewards: +${money(a)}`); }},
+  {t: "Surprise audit", f() { const a = S.cash * 0.05; S.cash -= a; log(`Audit took ${money(a)}`, "bad"); toast(`Audit: -${money(a)}`); }},
+  {t: "Market rally", f() { S.coins.moon.price *= 1.6; S.coins.nova.price *= 1.15; log("Market rally: Moondog and Nova jump", "good"); toast("Market rally"); }},
+  {t: "Bad press", f() { COINS.forEach(c => S.coins[c.id].price *= 0.88); log("Bad press hits crypto", "bad"); toast("Bad press hits crypto"); }}
+];
+
+const ACH = [
+  {id: "first",  name: "First Deal",      desc: "Close your first deal.",              t: s => s.totalTaps >= 1,       r: 50},
+  {id: "hund",   name: "Closer",          desc: "Close 100 deals.",                    t: s => s.totalTaps >= 100,     r: 1000},
+  {id: "biz5",   name: "Entrepreneur",    desc: "Own 5 businesses in total.",          t: s => bizCount() >= 5,        r: 2000},
+  {id: "gold",   name: "Gold Member",     desc: "Upgrade to a Gold card.",             t: s => s.tier >= 1,            r: 5000},
+  {id: "loan",   name: "Leveraged",       desc: "Take out a loan.",                    t: s => s.loansTaken >= 1,      r: 2500},
+  {id: "black",  name: "Black Card",      desc: "Upgrade to a Black card.",            t: s => s.tier >= 3,            r: 100000},
+  {id: "crypto", name: "Sharp Trader",    desc: "Realize $10,000 in crypto profit.",   t: s => s.realized >= 10000,    r: 20000},
+  {id: "mil",    name: "Millionaire",     desc: "Reach $1M net worth.",                t: () => netWorth() >= 1e6,     r: 50000}
+];
+
+let S = defaultState();
+let last = Date.now();
+let saveTimer = 0;
+let armedReset = false;
+
+function defaultState() {
+  const coins = {};
+  COINS.forEach(c => coins[c.id] = {price: c.base, units: 0, basis: 0, ref: c.base, refAt: Date.now()});
+  return {
+    cash: 0, card: 0, loan: 0, loansTaken: 0, autopay: false, tier: 0, pitch: 0,
+    lifeSpent: 0, spent: 0, earned: 0, earnedTap: 0, earnedIncome: 0, earnedBonus: 0,
+    interestCard: 0, interestLoan: 0, realized: 0, totalTaps: 0,
+    biz: {}, items: {}, assets: {}, car: null, home: null, coins, ach: {}, log: [], spendLog: [],
+    nextEvent: Date.now() + (60 + Math.random() * 60) * 1000, savedAt: Date.now()
+  };
+}
+
+/* ---------- economy helpers ---------- */
+const statusMult = () => 1 + ITEMS.reduce((a, i) => a + (S.items[i.id] ? i.mult : 0), 0) + (CARS.find(c => c.id === S.car)?.mult || 0) + (HOMES.find(h => h.id === S.home)?.mult || 0);
+const bizCount = () => Object.values(S.biz).reduce((a, b) => a + b, 0);
+const rawBizInc = () => BIZ.reduce((a, b) => a + (S.biz[b.id] || 0) * b.inc, 0);
+const rawAssetInc = () => ASSETS.reduce((a, x) => a + (S.assets[x.id] || 0) * x.rent, 0);
+const income = () => (rawBizInc() + rawAssetInc()) * statusMult();
+const tapValue = () => (1 + 1.5 * S.pitch) * statusMult();
+const limit = () => TIERS[S.tier].limit;
+const avail = () => Math.max(0, limit() - S.card);
+const bizCost = b => b.base * Math.pow(1.15, S.biz[b.id] || 0);
+const assetCost = a => a.base * Math.pow(1.12, S.assets[a.id] || 0);
+const pitchCost = () => 50 * Math.pow(2.5, S.pitch);
+const assetValue = () => ASSETS.reduce((t, a) => { const n = S.assets[a.id] || 0; for (let k = 0; k < n; k++) t += a.base * Math.pow(1.12, k) * 0.7; return t; }, 0);
+const holdingsValue = () => COINS.reduce((t, c) => t + S.coins[c.id].units * S.coins[c.id].price, 0);
+const netWorth = () => S.cash + holdingsValue() + assetValue() - S.card - S.loan;
+const capacity = () => limit() * 10 + income() * 600;
+
+function charge(amount, label) {
+  if (amount > avail() + 1e-6) {
+    toast(`Declined. ${label} needs ${money(amount)} of credit. Pay the card to free up room.`);
+    return false;
+  }
+  S.card += amount;
+  S.spent += amount;
+  S.lifeSpent += amount;
+  S.spendLog.push({t: Date.now(), a: amount});
+  log(`${label}: ${money(amount)} on card`, "spend");
+  return true;
+}
+
+function payCard(amount, silent) {
+  const amt = Math.min(amount, S.card, S.cash);
+  if (amt <= 0) {
+    if (!silent) toast(S.cash <= 0 ? "No cash yet. Close deals or borrow first." : "Nothing owed on the card.");
+    return false;
+  }
+  S.card -= amt;
+  S.cash -= amt;
+  if (S.card < 0.005) S.card = 0;
+  if (!silent) log(`Paid card ${money(amt)}`, "good");
+  return true;
+}
+
+/* ---------- actions ---------- */
+function tapDeal(btn) {
+  const v = tapValue();
+  S.cash += v; S.earned += v; S.earnedTap += v; S.totalTaps++;
+  floatText(btn, `+${money(v)}`);
+}
+
+function buyBiz(id) {
+  const b = BIZ.find(x => x.id === id);
+  if (!b) return;
+  const c = bizCost(b);
+  if (!charge(c, b.name)) return;
+  S.biz[id] = (S.biz[id] || 0) + 1;
+}
+
+function buyPitch() {
+  const c = pitchCost();
+  if (!charge(c, "Sales training")) return;
+  S.pitch++;
+}
+
+function buyItem(id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it || S.items[id]) return;
+  if (!charge(it.cost, it.name)) return;
+  S.items[id] = true;
+}
+
+function netPrice(list, curId, item) {
+  const cur = list.find(x => x.id === curId);
+  const trade = cur && cur.id !== item.id ? cur.cost * 0.5 : 0;
+  return Math.max(0, item.cost - trade);
+}
+
+function buyCar(id) {
+  const c = CARS.find(x => x.id === id);
+  if (!c || S.car === id) return;
+  const net = netPrice(CARS, S.car, c);
+  if (!charge(net, `${c.name}${S.car ? " (trade-in applied)" : ""}`)) return;
+  S.car = id;
+}
+
+function buyHome(id) {
+  const h = HOMES.find(x => x.id === id);
+  if (!h || S.home === id) return;
+  const net = netPrice(HOMES, S.home, h);
+  if (!charge(net, `${h.name}${S.home ? " (trade-in applied)" : ""}`)) return;
+  S.home = id;
+}
+
+function buyAsset(id) {
+  const a = ASSETS.find(x => x.id === id);
+  if (!a) return;
+  const c = assetCost(a);
+  if (!charge(c, a.name)) return;
+  S.assets[id] = (S.assets[id] || 0) + 1;
+}
+
+function sellAsset(id) {
+  const a = ASSETS.find(x => x.id === id);
+  const n = S.assets[id] || 0;
+  if (!a || n <= 0) return;
+  const refund = a.base * Math.pow(1.12, n - 1) * 0.7;
+  S.assets[id] = n - 1;
+  S.cash += refund;
+  log(`Sold ${a.name} for ${money(refund)}`, "good");
+}
+
+function buyCoin(id, amt) {
+  const c = COINS.find(x => x.id === id);
+  const st = S.coins[id];
+  if (!c || !st) return;
+  if (!charge(amt, `Bought ${c.sym}`)) return;
+  st.units += amt / st.price;
+  st.basis += amt;
+}
+
+function sellCoin(id, frac) {
+  const c = COINS.find(x => x.id === id);
+  const st = S.coins[id];
+  if (!c || !st || st.units <= 1e-9) return;
+  const units = st.units * frac;
+  const proceeds = units * st.price;
+  const basisSold = st.basis * frac;
+  st.units -= units;
+  st.basis -= basisSold;
+  if (st.units < 1e-9) { st.units = 0; st.basis = 0; }
+  S.cash += proceeds;
+  const pl = proceeds - basisSold;
+  S.realized += pl;
+  log(`Sold ${c.sym} for ${money(proceeds)} (${pl >= 0 ? "+" : ""}${money(pl)})`, pl >= 0 ? "good" : "bad");
+}
+
+function takeLoan(amt) {
+  if (S.loan + amt > capacity() + 1e-6) { toast("Over your borrowing limit. Grow income or upgrade the card."); return; }
+  S.loan += amt;
+  S.cash += amt;
+  S.loansTaken++;
+  log(`Borrowed ${money(amt)}`, "good");
+}
+
+function repay(frac) {
+  const amt = Math.min(S.loan * frac, S.cash);
+  if (S.loan <= 0) { toast("No loan to repay."); return; }
+  if (amt <= 0) { toast("No cash to repay with. Close deals first."); return; }
+  S.loan -= amt;
+  S.cash -= amt;
+  if (S.loan < 0.01) S.loan = 0;
+  log(`Repaid loan ${money(amt)}`, "good");
+}
+
+function upgradeCard() {
+  const next = TIERS[S.tier + 1];
+  if (!next || S.lifeSpent < next.need) return;
+  S.tier++;
+  log(`Card upgraded to ${next.name}. Limit ${money(next.limit)}`, "good");
+  toast(`Welcome to ${next.name}. Limit is now ${money(next.limit)}.`);
+}
+
+/* ---------- market, events, achievements ---------- */
+function moveMarket() {
+  const now = Date.now();
+  for (const c of COINS) {
+    const st = S.coins[c.id];
+    const shock = (Math.random() * 2 - 1) * c.vol;
+    st.price = st.price * (1 + shock) + (c.base - st.price) * 0.002;
+    st.price = Math.min(Math.max(st.price, c.base * 0.08), c.base * 25);
+    if (now - st.refAt > 30000) { st.ref = st.price; st.refAt = now; }
+  }
+}
+
+function runEvent() {
+  const e = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+  e.f();
+}
+
+function checkAchievements() {
+  for (const a of ACH) {
+    if (!S.ach[a.id] && a.t(S)) {
+      S.ach[a.id] = true;
+      S.cash += a.r; S.earned += a.r; S.earnedBonus += a.r;
+      log(`Achievement: ${a.name} (+${money(a.r)})`, "good");
+      toast(`Achievement unlocked: ${a.name}`);
+    }
+  }
+}
+
+/* ---------- UI builders ---------- */
+function buildLists() {
+  $("biz-list").innerHTML = BIZ.map(b => `
+    <div class="row">
+      <div class="info">
+        <div class="name">${b.name}<span class="count" id="bo-${b.id}">0</span></div>
+        <div class="desc">${b.desc} Pays <span id="bi-${b.id}">$0</span>/s each.</div>
+      </div>
+      <button class="btn" data-act="buyBiz" data-id="${b.id}" id="bb-${b.id}"><span>Buy</span> <small id="bc-${b.id}"></small></button>
+    </div>`).join("");
+
+  $("item-list").innerHTML = ITEMS.map(i => `
+    <div class="row">
+      <div class="info">
+        <div class="name">${i.name}</div>
+        <div class="desc">${i.desc} Adds <b>+${Math.round(i.mult * 100)}%</b> to all income.</div>
+      </div>
+      <button class="btn" data-act="buyItem" data-id="${i.id}" id="ib-${i.id}"><span>Buy</span> <small>${money(i.cost)}</small></button>
+    </div>`).join("");
+
+  $("asset-list").innerHTML = ASSETS.map(a => `
+    <div class="row">
+      <div class="info">
+        <div class="name">${a.name}<span class="count" id="ao-${a.id}">0</span></div>
+        <div class="desc">${a.desc} Rent <b>$${a.rent}</b>/s each. Next costs <span id="ac-${a.id}"></span>.</div>
+      </div>
+      <div class="acts">
+        <button class="btn" data-act="buyAsset" data-id="${a.id}" id="ab-${a.id}">Buy</button>
+        <button class="btn ghost" data-act="sellAsset" data-id="${a.id}" id="as-${a.id}">Sell last</button>
+      </div>
+    </div>`).join("");
+
+  $("car-list").innerHTML = CARS.map(c => `
+    <div class="row">
+      <div class="info">
+        <div class="name">${c.name}</div>
+        <div class="desc">${c.desc} Adds <b>+${Math.round(c.mult * 100)}%</b> to all income.</div>
+      </div>
+      <button class="btn" data-act="buyCar" data-id="${c.id}" id="cb-${c.id}">Buy</button>
+    </div>`).join("");
+
+  $("home-list").innerHTML = HOMES.map(h => `
+    <div class="row">
+      <div class="info">
+        <div class="name">${h.name}</div>
+        <div class="desc">${h.desc} Adds <b>+${Math.round(h.mult * 100)}%</b> to all income.</div>
+      </div>
+      <button class="btn" data-act="buyHome" data-id="${h.id}" id="hb-${h.id}">Buy</button>
+    </div>`).join("");
+
+  $("coin-list").innerHTML = COINS.map(c => `
+    <div class="block">
+      <div class="row" style="border:0;padding-top:0">
+        <div class="info">
+          <div class="name">${c.name} <span class="muted small">${c.sym}</span></div>
+          <div class="desc">Price <b class="num" id="cp-${c.id}">$0</b> <span class="small num" id="cch-${c.id}"></span></div>
+        </div>
+        <div class="info" style="text-align:right;flex:0 1 auto">
+          <div class="desc">Holding <span class="num" id="ch-${c.id}">0</span> units</div>
+          <div class="desc">Value <b class="num" id="cv-${c.id}">$0</b> · P/L <b class="num" id="cpl-${c.id}">$0</b></div>
+        </div>
+      </div>
+      <div class="acts" style="margin-bottom:8px">
+        <button class="btn" data-act="buyCoin" data-id="${c.id}" data-amt="500">Buy $500</button>
+        <button class="btn" data-act="buyCoin" data-id="${c.id}" data-amt="5000">Buy $5,000</button>
+        <button class="btn" data-act="buyCoin" data-id="${c.id}" data-amt="50000">Buy $50,000</button>
+      </div>
+      <div class="acts">
+        <button class="btn ghost" data-act="sellCoin" data-id="${c.id}" data-frac="0.25">Sell 25%</button>
+        <button class="btn ghost" data-act="sellCoin" data-id="${c.id}" data-frac="0.5">Sell 50%</button>
+        <button class="btn ghost" data-act="sellCoin" data-id="${c.id}" data-frac="1">Sell all</button>
+      </div>
+    </div>`).join("");
+
+  $("ach-list").innerHTML = ACH.map(a => `
+    <div class="ach" id="ach-${a.id}"><div><div class="name">${a.name}</div><div class="desc">${a.desc}</div></div><div class="small muted num">+${money(a.r)}</div></div>`).join("");
+}
+
+let lastSig = "";
+function renderCollection() {
+  const car = CARS.find(c => c.id === S.car);
+  const home = HOMES.find(h => h.id === S.home);
+  const items = ITEMS.filter(i => S.items[i.id]).map(i => i.name);
+  const assets = ASSETS.filter(a => (S.assets[a.id] || 0) > 0);
+  const row = (label, value) => `<div class="row"><div class="info"><div class="name">${label}</div></div><div class="num" style="text-align:right">${value}</div></div>`;
+  $("collection").innerHTML =
+    row("Car", car ? car.name : "None yet") +
+    row("House", home ? home.name : "None yet") +
+    row("Status items", items.length ? items.join(", ") : "None yet") +
+    (assets.length
+      ? assets.map(a => row(`${S.assets[a.id]} × ${a.name}`, `${money(a.rent * S.assets[a.id] * statusMult())}/s`)).join("")
+      : row("Properties", "None yet"));
+}
+
+function renderFeed() {
+  $("feed").innerHTML = S.log.slice(0, 30).map(e => {
+    const cls = e.kind === "good" ? "good" : e.kind === "bad" ? "bad" : "";
+    const tm = new Date(e.t).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+    return `<div><span class="${cls}">${e.text}</span><time>${tm}</time></div>`;
+  }).join("") || `<div class="muted">Nothing yet. Close your first deal.</div>`;
+}
+
+function log(text, kind) {
+  S.log.unshift({t: Date.now(), text, kind: kind || ""});
+  if (S.log.length > 60) S.log.length = 60;
+  renderFeed();
+}
+
+function toast(msg) {
+  const d = document.createElement("div");
+  d.className = "toast";
+  d.textContent = msg;
+  $("toasts").appendChild(d);
+  setTimeout(() => d.remove(), 2800);
+}
+
+function floatText(btn, text) {
+  const r = btn.getBoundingClientRect();
+  const f = document.createElement("div");
+  f.className = "float";
+  f.textContent = text;
+  f.style.left = (r.left + r.width / 2 - 30 + (Math.random() * 40 - 20)) + "px";
+  f.style.top = (r.top + r.height * 0.2) + "px";
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 950);
+}
+
+function setText(id, t) { const el = $(id); if (el && el.textContent !== t) el.textContent = t; }
+function setDisabled(el, d) { if (el && el.disabled !== d) el.disabled = d; }
+
+function render() {
+  const m = statusMult();
+  const inc = income();
+  const T = TIERS[S.tier];
+  const lim = T.limit;
+  const av = avail();
+
+  setText("hdr-nw", money(netWorth()));
+  setText("hdr-cash", money(S.cash));
+  setText("hdr-owed", money(S.card + S.loan));
+  setText("hdr-inc", money(inc) + "/s");
+
+  // card
+  const cv = $("cardvis");
+  if (!cv.classList.contains(T.css)) { cv.className = "card-vis " + T.css; }
+  setText("card-tier", T.name);
+  setText("card-bal", money(S.card));
+  setText("card-limit", money(lim));
+  setText("card-owed", money(S.card));
+  setText("card-avail", money(avail()));
+  setText("card-cash", money(S.cash));
+  const util = S.card / lim;
+  const fill = $("card-fill");
+  fill.style.width = Math.min(100, util * 100) + "%";
+  fill.classList.toggle("hot", util > 0.8);
+  setText("tap-val", `+${money(tapValue())} per deal`);
+  setDisabled($("pay-all"), S.card <= 0 || S.cash <= 0);
+  const ap = $("autopay");
+  setText("autopay", S.autopay ? "Autopay on" : "Autopay off");
+  ap.classList.toggle("on", S.autopay);
+
+  const nx = TIERS[S.tier + 1];
+  const upBtn = $("up-btn");
+  const upFill = $("up-fill");
+  if (nx) {
+    const ok = S.lifeSpent >= nx.need;
+    setText("up-text", ok
+      ? `Eligible for ${nx.name}. Limit rises to ${money(nx.limit)}.`
+      : `Spend ${money(nx.need - S.lifeSpent)} more on the card to qualify for ${nx.name} (limit ${money(nx.limit)}).`);
+    upFill.style.width = Math.min(100, S.lifeSpent / nx.need * 100) + "%";
+    setText("up-btn", `Upgrade to ${nx.name}`);
+    setDisabled(upBtn, !ok);
+  } else {
+    setText("up-text", "Top tier reached. Nothing left to unlock.");
+    upFill.style.width = "100%";
+    setText("up-btn", "Maxed out");
+    setDisabled(upBtn, true);
+  }
+
+  // business
+  setText("pitch-lvl", String(S.pitch));
+  setText("pitch-cost", money(pitchCost()));
+  setText("pitch-power", `+${money(1.5 * m)}`);
+  setDisabled($("pitch-btn"), pitchCost() > av);
+  for (const b of BIZ) {
+    const n = S.biz[b.id] || 0;
+    const c = bizCost(b);
+    setText("bo-" + b.id, String(n));
+    setText("bi-" + b.id, money(b.inc * m));
+    setText("bc-" + b.id, money(c));
+    setDisabled($("bb-" + b.id), c > av);
+  }
+
+  // spend
+  setText("status-pct", "+" + Math.round((m - 1) * 100) + "%");
+  for (const i of ITEMS) {
+    const owned = !!S.items[i.id];
+    const btn = $("ib-" + i.id);
+    btn.querySelector("span").textContent = owned ? "Owned" : "Buy";
+    btn.querySelector("small").textContent = owned ? "" : money(i.cost);
+    setDisabled(btn, owned || i.cost > av);
+  }
+
+  // car and home
+  for (const c of CARS) {
+    const owned = S.car === c.id;
+    const net = netPrice(CARS, S.car, c);
+    setText("cb-" + c.id, owned ? "Owned" : "Buy " + money(net));
+    setDisabled($("cb-" + c.id), owned || net > av);
+  }
+  for (const h of HOMES) {
+    const owned = S.home === h.id;
+    const net = netPrice(HOMES, S.home, h);
+    setText("hb-" + h.id, owned ? "Owned" : "Buy " + money(net));
+    setDisabled($("hb-" + h.id), owned || net > av);
+  }
+  const sig = [S.car, S.home, ITEMS.filter(i => S.items[i.id]).map(i => i.id).join(), ASSETS.map(a => S.assets[a.id] || 0).join(",")].join("|");
+  if (sig !== lastSig) { lastSig = sig; renderCollection(); }
+
+  // assets
+  for (const a of ASSETS) {
+    const n = S.assets[a.id] || 0;
+    const c = assetCost(a);
+    setText("ao-" + a.id, String(n));
+    setText("ac-" + a.id, money(c));
+    setDisabled($("ab-" + a.id), c > av);
+    setDisabled($("as-" + a.id), n <= 0);
+  }
+
+  // crypto
+  for (const c of COINS) {
+    const st = S.coins[c.id];
+    const chg = st.ref ? (st.price / st.ref - 1) * 100 : 0;
+    const chgEl = $("cch-" + c.id);
+    setText("cp-" + c.id, money(st.price));
+    setText("cch-" + c.id, (chg >= 0 ? "+" : "") + chg.toFixed(1) + "%");
+    chgEl.className = "small num " + (chg >= 0 ? "good" : "bad");
+    setText("ch-" + c.id, st.units < 10 ? st.units.toFixed(3) : nf0.format(st.units));
+    const val = st.units * st.price;
+    const pl = val - st.basis;
+    setText("cv-" + c.id, money(val));
+    const plEl = $("cpl-" + c.id);
+    setText("cpl-" + c.id, (pl >= 0 ? "+" : "") + money(pl));
+    plEl.className = "num " + (pl >= 0 ? "good" : "bad");
+    document.querySelectorAll(`[data-act="buyCoin"][data-id="${c.id}"]`).forEach(b => setDisabled(b, +b.dataset.amt > av));
+    document.querySelectorAll(`[data-act="sellCoin"][data-id="${c.id}"]`).forEach(b => setDisabled(b, st.units <= 0));
+  }
+
+  // loans
+  const cap = capacity();
+  const room = Math.max(0, cap - S.loan);
+  setText("loan-out", money(S.loan));
+  setText("loan-cap", money(cap));
+  setText("loan-room", money(room));
+  document.querySelectorAll('[data-act="loan"]').forEach(b => setDisabled(b, +b.dataset.amt > room));
+  document.querySelectorAll('[data-act="repay"]').forEach(b => setDisabled(b, S.loan <= 0));
+
+  // ledger
+  const now = Date.now();
+  S.spendLog = S.spendLog.filter(x => now - x.t <= 60000);
+  const spent60 = S.spendLog.reduce((a, x) => a + x.a, 0);
+  setText("l-earned", money(S.earned));
+  setText("l-spent", money(S.spent));
+  setText("l-passive", money(inc) + "/s");
+  setText("l-spent60", money(spent60));
+  setText("l-tap", money(S.earnedTap));
+  setText("l-inc", money(S.earnedIncome));
+  setText("l-bonus", money(S.earnedBonus));
+  setText("l-int", money(S.interestCard + S.interestLoan));
+  setText("l-real", (S.realized >= 0 ? "+" : "") + money(S.realized));
+  setText("l-taps", nf0.format(S.totalTaps));
+  for (const a of ACH) {
+    const el = $("ach-" + a.id);
+    if (el) el.classList.toggle("done", !!S.ach[a.id]);
+  }
+}
+
+/* ---------- navigation and events ---------- */
+function showTab(name) {
+  document.querySelectorAll("nav button[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === "tab-" + name));
+  window.scrollTo({top: 0, behavior: "auto"});
+}
+
+function act(a, d, el) {
+  switch (a) {
+    case "tab": showTab(d.tab); break;
+    case "tap": tapDeal(el); break;
+    case "pitch": buyPitch(); break;
+    case "buyBiz": buyBiz(d.id); break;
+    case "buyItem": buyItem(d.id); break;
+    case "buyAsset": buyAsset(d.id); break;
+    case "buyCar": buyCar(d.id); break;
+    case "buyHome": buyHome(d.id); break;
+    case "sellAsset": sellAsset(d.id); break;
+    case "buyCoin": buyCoin(d.id, Number(d.amt)); break;
+    case "sellCoin": sellCoin(d.id, Number(d.frac)); break;
+    case "loan": takeLoan(Number(d.amt)); break;
+    case "repay": repay(Number(d.frac)); break;
+    case "payAll": payCard(Infinity); break;
+    case "autopay": S.autopay = !S.autopay; log(`Autopay ${S.autopay ? "on" : "off"}`); break;
+    case "upgrade": upgradeCard(); break;
+    case "reset":
+      if (!armedReset) {
+        armedReset = true;
+        el.textContent = "Tap again to erase everything";
+        setTimeout(() => { armedReset = false; el.textContent = "Erase all progress"; }, 3000);
+        return;
+      }
+      S = defaultState();
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      armedReset = false;
+      el.textContent = "Erase all progress";
+      buildLists();
+      renderFeed();
+      log("Fresh start. Close your first deal.");
+      break;
+  }
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  act(el.dataset.act, el.dataset, el);
+  render();
+});
+
+/* ---------- persistence ---------- */
+function save() {
+  S.savedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) {}
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    const base = defaultState();
+    S = Object.assign(base, saved);
+    COINS.forEach(c => { if (!S.coins[c.id]) S.coins[c.id] = base.coins[c.id]; });
+    const away = Math.min((Date.now() - (S.savedAt || Date.now())) / 1000, 8 * 3600);
+    if (away > 10) {
+      const earned = income() * away;
+      S.cash += earned; S.earned += earned; S.earnedIncome += earned;
+      const ci = S.card * (Math.exp(CARD_RATE_S * away) - 1);
+      const li = S.loan * (Math.exp(LOAN_RATE_S * away) - 1);
+      S.card += ci; S.interestCard += ci;
+      S.loan += li; S.interestLoan += li;
+      if (earned > 0) { log(`While you were away: +${money(earned)} passive income`, "good"); toast(`While you were away: +${money(earned)}`); }
+    }
+  } catch (e) {
+    S = defaultState();
+  }
+}
+
+/* ---------- main loop ---------- */
+function tick() {
+  const now = Date.now();
+  const dt = Math.min((now - last) / 1000, 1);
+  last = now;
+
+  const inc = income() * dt;
+  if (inc > 0) { S.cash += inc; S.earned += inc; S.earnedIncome += inc; }
+
+  const ci = S.card * CARD_RATE_S * dt;
+  if (ci > 0) { S.card += ci; S.interestCard += ci; }
+  const li = S.loan * LOAN_RATE_S * dt;
+  if (li > 0) { S.loan += li; S.interestLoan += li; }
+
+  if (S.autopay && S.card > 0 && S.cash > 0) payCard(Infinity, true);
+
+  moveMarket();
+
+  if (now >= S.nextEvent) {
+    runEvent();
+    S.nextEvent = now + (60 + Math.random() * 90) * 1000;
+  }
+
+  checkAchievements();
+  render();
+
+  saveTimer += dt;
+  if (saveTimer >= 3) { saveTimer = 0; save(); }
+}
+
+window.addEventListener("beforeunload", save);
+load();
+buildLists();
+renderFeed();
+render();
+setInterval(tick, 200);
+})();
+</script>
+</body>
+</html>
