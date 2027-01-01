@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 :root{--ink:#0d1b17;--panel:#142a24;--raised:#1b3730;--line:#2a4a41;--text:#efe6cf;--muted:#9bb0a6;--brass:#c9a55c;--red:#e0694f;--green:#8fd0a4}
 html,body{min-height:100%}
-body{margin:0;background:var(--ink);color:var(--text);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:radial-gradient(1100px 520px at 50% -180px,#1f4237,transparent 70%),var(--ink);min-height:100vh;color:var(--text);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 .serif{font-family:Newsreader,Georgia,serif}
 header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:20px 20px 6px;max-width:820px;margin:0 auto}
 .brand{font:600 26px/1 Newsreader,Georgia,serif;letter-spacing:-.01em}
@@ -34,7 +34,7 @@ main{max-width:820px;margin:0 auto;padding:20px}
 h2{font:600 28px/1.15 Newsreader,Georgia,serif;margin:0 0 6px}
 h3{font:600 19px/1.2 Newsreader,Georgia,serif;margin:0 0 4px}
 .lede{color:var(--muted);margin:0 0 18px;font-size:15px}
-.block{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.block{background:linear-gradient(180deg,#172f28,#132821);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
 .muted{color:var(--muted)}
 .small{font-size:13px}
 .good{color:var(--green)}
@@ -89,6 +89,21 @@ h3{font:600 19px/1.2 Newsreader,Georgia,serif;margin:0 0 4px}
 .ach.done{opacity:1}
 .ach.done .name{color:var(--brass)}
 .reset{margin-top:16px}
+.block{box-shadow:0 14px 32px rgba(0,0,0,.28);transition:border-color .2s}
+.block:hover{border-color:#37604f}
+.btn{transition:transform .12s,filter .15s,opacity .2s}
+.btn:not(:disabled):hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:not(:disabled):active{transform:translateY(0)}
+.row:hover .name{color:#fff}
+.bar i{background:linear-gradient(90deg,#a98241,#e6c882)}
+.stat{border:1px solid #23413a}
+.card-vis{transform:perspective(900px) rotateX(3deg);transition:transform .4s,background .4s}
+.card-vis:hover{transform:perspective(900px) rotateX(0deg)}
+.brand{text-shadow:0 2px 24px rgba(201,165,92,.18)}
+nav button{transition:color .15s}
+nav button:hover{color:var(--text)}
+.spark{height:46px;margin:8px 0 12px}
+.spark svg{display:block;width:100%;height:100%}
 @media (max-width:560px){.grid3{grid-template-columns:1fr 1fr}.grid3 .stat:last-child{grid-column:span 2}.tap{width:180px;height:180px}.brand{font-size:22px}}
 </style>
 </head>
@@ -203,7 +218,7 @@ h3{font:600 19px/1.2 Newsreader,Georgia,serif;margin:0 0 4px}
   <!-- CRYPTO -->
   <section class="panel" id="tab-crypto">
     <h2>Crypto</h2>
-    <p class="lede">Prices move every few seconds. Buys go on your card. Sales pay cash.</p>
+    <p class="lede">Prices update every 30 seconds. Buys go on your card. Sales pay cash.</p>
     <div id="coin-list"></div>
   </section>
 
@@ -342,9 +357,12 @@ const ASSETS = [
   {id: "tower",  name: "Skyscraper Floor", base: 12000000, rent: 18000, desc: "Your name on the lobby sign."}
 ];
 const COINS = [
-  {id: "zap",  sym: "ZAP",  name: "ZapCoin",    base: 12,  vol: 0.003},
-  {id: "nova", sym: "NVA",  name: "Nova Token", base: 180, vol: 0.008},
-  {id: "moon", sym: "MOON", name: "Moondog",    base: 4,   vol: 0.025}
+  {id: "zap",    sym: "ZAP",  name: "ZapCoin",    base: 12,  vol: 0.03},
+  {id: "nova",   sym: "NVA",  name: "Nova Token", base: 180, vol: 0.08},
+  {id: "moon",   sym: "MOON", name: "Moondog",    base: 4,   vol: 0.20},
+  {id: "vault",  sym: "VLT",  name: "VaultGold",  base: 900, vol: 0.01},
+  {id: "solara", sym: "SLR",  name: "Solara",     base: 60,  vol: 0.12},
+  {id: "grid",   sym: "GRD",  name: "GridChain",  base: 2.5, vol: 0.25}
 ];
 const LOANS_RATE_MIN = 0.006;
 const CARD_RATE_S = 0.0002;
@@ -466,6 +484,7 @@ function netPrice(list, curId, item) {
 function buyCar(id) {
   const c = CARS.find(x => x.id === id);
   if (!c || S.car === id) return;
+  if (S.car && c.cost <= CARS.find(x => x.id === S.car).cost) { toast("You can only trade up to a more expensive car."); return; }
   const net = netPrice(CARS, S.car, c);
   if (!charge(net, `${c.name}${S.car ? " (trade-in applied)" : ""}`)) return;
   S.car = id;
@@ -474,6 +493,7 @@ function buyCar(id) {
 function buyHome(id) {
   const h = HOMES.find(x => x.id === id);
   if (!h || S.home === id) return;
+  if (S.home && h.cost <= HOMES.find(x => x.id === S.home).cost) { toast("You can only trade up to a more expensive home."); return; }
   const net = netPrice(HOMES, S.home, h);
   if (!charge(net, `${h.name}${S.home ? " (trade-in applied)" : ""}`)) return;
   S.home = id;
@@ -550,14 +570,23 @@ function upgradeCard() {
 
 /* ---------- market, events, achievements ---------- */
 function moveMarket() {
-  const now = Date.now();
   for (const c of COINS) {
     const st = S.coins[c.id];
+    st.ref = st.price;
     const shock = (Math.random() * 2 - 1) * c.vol;
-    st.price = st.price * (1 + shock) + (c.base - st.price) * 0.002;
+    st.price = st.price * (1 + shock) + (c.base - st.price) * 0.05;
     st.price = Math.min(Math.max(st.price, c.base * 0.08), c.base * 25);
-    if (now - st.refAt > 30000) { st.ref = st.price; st.refAt = now; }
+    st.hist = (st.hist || [c.base]).concat(st.price).slice(-16);
   }
+}
+
+function spark(hist) {
+  const w = 240, h = 46;
+  const min = Math.min(...hist), max = Math.max(...hist);
+  const span = max - min || 1;
+  const pts = hist.map((v, i) => `${(i / Math.max(1, hist.length - 1)) * w},${h - ((v - min) / span) * (h - 6) - 3}`).join(" ");
+  const up = hist[hist.length - 1] >= hist[0];
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="${up ? "#8fd0a4" : "#e0694f"}" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
 }
 
 function runEvent() {
@@ -638,6 +667,7 @@ function buildLists() {
           <div class="desc">Value <b class="num" id="cv-${c.id}">$0</b> · P/L <b class="num" id="cpl-${c.id}">$0</b></div>
         </div>
       </div>
+      <div class="spark" id="spark-${c.id}"></div>
       <div class="acts" style="margin-bottom:8px">
         <button class="btn" data-act="buyCoin" data-id="${c.id}" data-amt="500">Buy $500</button>
         <button class="btn" data-act="buyCoin" data-id="${c.id}" data-amt="5000">Buy $5,000</button>
@@ -783,14 +813,16 @@ function render() {
   for (const c of CARS) {
     const owned = S.car === c.id;
     const net = netPrice(CARS, S.car, c);
-    setText("cb-" + c.id, owned ? "Owned" : "Buy " + money(net));
-    setDisabled($("cb-" + c.id), owned || net > av);
+    const low = !owned && S.car && c.cost <= CARS.find(x => x.id === S.car).cost;
+    setText("cb-" + c.id, owned ? "Owned" : low ? "Lower tier" : "Buy " + money(net));
+    setDisabled($("cb-" + c.id), owned || low || net > av);
   }
   for (const h of HOMES) {
     const owned = S.home === h.id;
     const net = netPrice(HOMES, S.home, h);
-    setText("hb-" + h.id, owned ? "Owned" : "Buy " + money(net));
-    setDisabled($("hb-" + h.id), owned || net > av);
+    const low = !owned && S.home && h.cost <= HOMES.find(x => x.id === S.home).cost;
+    setText("hb-" + h.id, owned ? "Owned" : low ? "Lower tier" : "Buy " + money(net));
+    setDisabled($("hb-" + h.id), owned || low || net > av);
   }
   const sig = [S.car, S.home, ITEMS.filter(i => S.items[i.id]).map(i => i.id).join(), ASSETS.map(a => S.assets[a.id] || 0).join(",")].join("|");
   if (sig !== lastSig) { lastSig = sig; renderCollection(); }
@@ -813,6 +845,10 @@ function render() {
     setText("cp-" + c.id, money(st.price));
     setText("cch-" + c.id, (chg >= 0 ? "+" : "") + chg.toFixed(1) + "%");
     chgEl.className = "small num " + (chg >= 0 ? "good" : "bad");
+    const hist = st.hist || [st.price];
+    const sp = $("spark-" + c.id);
+    const key = hist.length + "|" + hist[hist.length - 1];
+    if (sp && sp.dataset.k !== key) { sp.dataset.k = key; sp.innerHTML = spark(hist); }
     setText("ch-" + c.id, st.units < 10 ? st.units.toFixed(3) : nf0.format(st.units));
     const val = st.units * st.price;
     const pl = val - st.basis;
@@ -917,7 +953,8 @@ function load() {
     const saved = JSON.parse(raw);
     const base = defaultState();
     S = Object.assign(base, saved);
-    COINS.forEach(c => { if (!S.coins[c.id]) S.coins[c.id] = base.coins[c.id]; });
+    const fresh = defaultState().coins;
+    COINS.forEach(c => { if (!S.coins[c.id]) S.coins[c.id] = fresh[c.id]; });
     const away = Math.min((Date.now() - (S.savedAt || Date.now())) / 1000, 8 * 3600);
     if (away > 10) {
       const earned = income() * away;
@@ -949,7 +986,7 @@ function tick() {
 
   if (S.autopay && S.card > 0 && S.cash > 0) payCard(Infinity, true);
 
-  moveMarket();
+  if (now - (S.lastMarket || 0) >= 30000) { S.lastMarket = now; moveMarket(); }
 
   if (now >= S.nextEvent) {
     runEvent();
