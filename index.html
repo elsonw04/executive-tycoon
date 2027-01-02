@@ -304,7 +304,7 @@ nav button span.e{font-size:15px;margin-right:4px}
     </div>
     <div class="block">
       <h3>Go public</h3>
-      <p class="desc" style="margin:0 0 10px">Sell your company and start over. Each IPO gives shares that add +10% income for good. Shares grow with your net worth.</p>
+      <p class="desc" style="margin:0 0 10px">Close all your businesses and start over. Cash, card, assets, cars, homes, items and crypto are kept. Each IPO gives shares that add +10% income for good, based on your peak net worth.</p>
       <p class="small muted" id="ipo-info" style="margin:0 0 10px"></p>
       <button class="btn" data-act="ipo" id="ipo-btn">Go public</button>
     </div>
@@ -618,18 +618,19 @@ function repay(frac) {
 }
 
 function goPublic() {
-  const gain = Math.floor(Math.sqrt(netWorth() / 1e8));
-  if (gain < 1) { toast("You need at least $100M net worth to go public."); return; }
-  const fresh = defaultState();
-  fresh.shares = (S.shares || 0) + gain;
-  fresh.ach = S.ach;
-  fresh.log = S.log;
-  fresh.totalTaps = S.totalTaps;
-  fresh.earned = S.earned;
-  fresh.spent = S.spent;
+  const gain = Math.floor(Math.sqrt(netWorth() / 1e8)) - (S.shares || 0);
+  if (gain < 1) { toast("Grow your net worth further before going public again."); return; }
+  const fresh = Object.assign(defaultState(), {
+    cash: S.cash, card: S.card, loan: S.loan, loansTaken: S.loansTaken, autopay: S.autopay,
+    tier: S.tier, pitch: S.pitch, lifeSpent: S.lifeSpent, items: S.items, car: S.car, home: S.home,
+    assets: S.assets, coins: S.coins, realized: S.realized, taxPaid: S.taxPaid,
+    shares: (S.shares || 0) + gain, ach: S.ach, log: S.log, totalTaps: S.totalTaps,
+    earned: S.earned, spent: S.spent, earnedTap: S.earnedTap, earnedIncome: S.earnedIncome,
+    earnedBonus: S.earnedBonus, interestCard: S.interestCard, interestLoan: S.interestLoan
+  });
   S = fresh;
-  log(`Went public: +${gain} share(s), +${gain * 10}% income`, "good");
-  toast(`IPO complete. +${gain} share(s).`);
+  log(`Went public: +${gain} share(s), +${gain * 10}% income. Businesses reset.`, "good");
+  toast(`IPO complete. +${gain} share(s). Businesses reset.`);
 }
 
 function fmtLeft(ms) {
@@ -946,9 +947,9 @@ function render() {
     setDisabled(btn, owned || i.cost > av);
   }
 
-  const gainNow = Math.floor(Math.sqrt(netWorth() / 1e8));
+  const gainNow = Math.floor(Math.sqrt(netWorth() / 1e8)) - (S.shares || 0);
   setText("ipo-info", `Shares: ${S.shares || 0}. Income bonus +${(S.shares || 0) * 10}%. Going public now gives +${gainNow} share(s).`);
-  setText("ipo-btn", gainNow >= 1 ? "Go public" : "Need $100M net worth");
+  setText("ipo-btn", gainNow >= 1 ? "Go public" : "Grow net worth first");
   setDisabled($("ipo-btn"), gainNow < 1);
   // tax
   {
