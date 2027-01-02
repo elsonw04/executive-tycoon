@@ -70,7 +70,7 @@ h3{font:600 19px/1.2 Newsreader,Georgia,serif;margin:0 0 4px}
 .card-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .holder{font-size:14px;opacity:.85}
 .cbal{font:600 22px Newsreader,Georgia,serif;font-variant-numeric:tabular-nums;text-align:right}
-.c0{--cbg:#2d5a4d}.c1{--cbg:#7d5f27}.c2{--cbg:#56606f}.c3{--cbg:#121212;color:#dcb968}.c4{--cbg:#2f3a4a}.c5{--cbg:#3b1426}
+.c0{--cbg:#2d5a4d}.c1{--cbg:#7d5f27}.c2{--cbg:#56606f}.c3{--cbg:#121212;color:#dcb968}.c4{--cbg:#2f3a4a}.c5{--cbg:#3b1426}.c6{--cbg:linear-gradient(135deg,#1a1a22,#3d3120 60%,#e0bf6a);color:#fff7df}.c7{--cbg:linear-gradient(135deg,#0b1f3a,#2c1b4f 55%,#8c6be0);color:#fff}
 .tapwrap{display:flex;justify-content:center;margin:10px 0 8px}
 .tap{width:200px;height:200px;border-radius:50%;border:8px solid var(--brass);background:radial-gradient(circle at 35% 30%,#24493f,#142a24);color:var(--text);cursor:pointer;font:600 24px/1.1 Newsreader,Georgia,serif;transition:transform .08s;padding:0}
 .tap:active{transform:scale(.96)}
@@ -104,13 +104,27 @@ nav button{transition:color .15s}
 nav button:hover{color:var(--text)}
 .spark{height:46px;margin:8px 0 12px}
 .spark svg{display:block;width:100%;height:100%}
+.badge{display:inline-block;font:600 11px Figtree,sans-serif;padding:2px 9px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.badge.pop{background:#e0694f;color:#fff}
+.badge.top{background:#8fd0a4;color:#10271f}
+#tab-biz.closed .row{opacity:.45}
+.projects{padding-left:14px;border-left:2px solid var(--line);margin:0 0 10px}
+.lvl{color:var(--muted);font-size:13px;margin-left:6px}
+.e{font-size:18px;margin-right:8px;vertical-align:-2px;display:inline-block}
+h3::before{content:"";display:inline-block;width:4px;height:14px;background:var(--brass);border-radius:2px;margin-right:8px;vertical-align:-2px}
+.stat{border-top:2px solid var(--brass)}
+.row{transition:background .15s;border-radius:10px}
+.row:hover{background:rgba(255,255,255,.025)}
+nav button span.e{font-size:15px;margin-right:4px}
+.brand .e{font-size:22px}
+#tab-biz.closed .btn:not(:disabled){filter:grayscale(.6)}
 @media (max-width:560px){.grid3{grid-template-columns:1fr 1fr}.grid3 .stat:last-child{grid-column:span 2}.tap{width:180px;height:180px}.brand{font-size:22px}}
 </style>
 </head>
 <body>
 
 <header class="top">
-  <div class="brand">Executive <span>Tycoon</span></div>
+  <div class="brand"><span class="e">💼</span>Executive <span>Tycoon</span></div>
   <div class="nw"><div class="k">Net worth</div><div class="v" id="hdr-nw">$0.00</div></div>
 </header>
 <div class="strip">
@@ -121,13 +135,13 @@ nav button:hover{color:var(--text)}
 
 <nav class="tabs" role="tablist">
   <div class="in">
-    <button role="tab" data-act="tab" data-tab="card" aria-selected="true">Card</button>
-    <button role="tab" data-act="tab" data-tab="biz" aria-selected="false">Business</button>
-    <button role="tab" data-act="tab" data-tab="spend" aria-selected="false">Spend</button>
-    <button role="tab" data-act="tab" data-tab="crypto" aria-selected="false">Crypto</button>
-    <button role="tab" data-act="tab" data-tab="assets" aria-selected="false">Assets</button>
-    <button role="tab" data-act="tab" data-tab="loans" aria-selected="false">Loans</button>
-    <button role="tab" data-act="tab" data-tab="ledger" aria-selected="false">Ledger</button>
+    <button role="tab" data-act="tab" data-tab="card" aria-selected="true">💳 Card</button>
+    <button role="tab" data-act="tab" data-tab="biz" aria-selected="false">🏢 Business</button>
+    <button role="tab" data-act="tab" data-tab="spend" aria-selected="false">🛍️ Spend</button>
+    <button role="tab" data-act="tab" data-tab="crypto" aria-selected="false">₿ Crypto</button>
+    <button role="tab" data-act="tab" data-tab="assets" aria-selected="false">🏠 Assets</button>
+    <button role="tab" data-act="tab" data-tab="loans" aria-selected="false">🏦 Loans</button>
+    <button role="tab" data-act="tab" data-tab="ledger" aria-selected="false">📒 Ledger</button>
   </div>
 </nav>
 
@@ -182,7 +196,15 @@ nav button:hover{color:var(--text)}
   <!-- BUSINESS -->
   <section class="panel" id="tab-biz">
     <h2>Business</h2>
-    <p class="lede">Businesses pay cash every second. Each new one costs more than the last.</p>
+    <p class="lede">Businesses pay cash every second. Buy 25 of one to unlock its upgrade. Each upgrade takes longer (5 min, then 10, then 15). Hire staff to run projects. Income and tax both rise with upgrades. Unpaid tax for 3 days closes all businesses.</p>
+    <div class="block">
+      <h3>Business tax</h3>
+      <p class="desc" style="margin:0 0 10px" id="tax-info"></p>
+      <div class="acts">
+        <button class="btn" data-act="payTax" data-frac="1" id="tax-btn">Pay tax</button>
+        <button class="btn ghost" data-act="payTax" data-frac="0.5">Pay half</button>
+      </div>
+    </div>
     <div class="block">
       <div class="row">
         <div class="info">
@@ -218,7 +240,8 @@ nav button:hover{color:var(--text)}
   <!-- CRYPTO -->
   <section class="panel" id="tab-crypto">
     <h2>Crypto</h2>
-    <p class="lede">Prices update every 30 seconds. Buys go on your card. Sales pay cash.</p>
+    <p class="lede">Prices update every 5 seconds. Buys go on your card. Sales pay cash.</p>
+    <div class="block" id="hot"></div>
     <div id="coin-list"></div>
   </section>
 
@@ -274,9 +297,16 @@ nav button:hover{color:var(--text)}
         <div class="stat"><div class="k">From businesses and rent</div><div class="v" id="l-inc">$0.00</div></div>
         <div class="stat"><div class="k">Bonuses and rewards</div><div class="v" id="l-bonus">$0.00</div></div>
         <div class="stat"><div class="k">Interest paid</div><div class="v bad" id="l-int">$0.00</div></div>
+        <div class="stat"><div class="k">Tax paid</div><div class="v" id="l-tax">$0.00</div></div>
         <div class="stat"><div class="k">Crypto realized profit</div><div class="v" id="l-real">$0.00</div></div>
         <div class="stat"><div class="k">Deals closed</div><div class="v" id="l-taps">0</div></div>
       </div>
+    </div>
+    <div class="block">
+      <h3>Go public</h3>
+      <p class="desc" style="margin:0 0 10px">Sell your company and start over. Each IPO gives shares that add +10% income for good. Shares grow with your net worth.</p>
+      <p class="small muted" id="ipo-info" style="margin:0 0 10px"></p>
+      <button class="btn" data-act="ipo" id="ipo-btn">Go public</button>
     </div>
     <div class="block">
       <h3>Your collection</h3>
@@ -312,16 +342,31 @@ const TIERS = [
   {name: "Platinum", limit: 100000,    need: 60000,     css: "c2"},
   {name: "Black",    limit: 1000000,   need: 800000,    css: "c3"},
   {name: "Titanium", limit: 10000000,  need: 8000000,   css: "c4"},
-  {name: "Obsidian", limit: 100000000, need: 120000000, css: "c5"}
+  {name: "Obsidian", limit: 100000000, need: 120000000, css: "c5"},
+  {name: "Founder",  limit: 1000000000,  need: 1500000000,  css: "c6"},
+  {name: "Sovereign", limit: 10000000000, need: 20000000000, css: "c7"}
 ];
 const BIZ = [
-  {id: "lemon",     name: "Lemonade Stand",   base: 50,      inc: 0.5,  desc: "Sweet margins, sunny corner."},
-  {id: "consult",   name: "Consulting Desk",  base: 300,     inc: 3,    desc: "Slide decks for hire."},
-  {id: "shop",      name: "Online Store",     base: 2000,    inc: 20,   desc: "Ships while you sleep."},
-  {id: "franchise", name: "Coffee Franchise", base: 15000,   inc: 110,  desc: "Three locations and a logo."},
-  {id: "startup",   name: "Tech Startup",     base: 120000,  inc: 750,  desc: "Pre-revenue, very promising."},
-  {id: "fund",      name: "Hedge Fund",       base: 1500000, inc: 6000, desc: "Other people's money, managed."}
+  {id: "lemon",     names: ["Lemonade Stand", "Lemonade Shop", "Lemonade Chain", "Lemonade Empire"], base: 50,      inc: 0.5,  desc: "Sweet margins, sunny corner."},
+  {id: "consult",   names: ["Consulting Desk", "Consulting Firm", "Consulting Group", "Consulting Empire"], base: 300,     inc: 3,    desc: "Slide decks for hire."},
+  {id: "shop",      names: ["Online Store", "Online Shop", "E-commerce Brand", "Global Marketplace"], base: 2000,    inc: 20,   desc: "Restock, list, and sell."},
+  {id: "franchise", names: ["Coffee Franchise", "Coffee Chain", "Coffee Empire", "Coffee Brand"], base: 15000,   inc: 110,  desc: "Three locations and a logo."},
+  {id: "cinema",    names: ["Local Cinema", "Multiplex", "Cinema Chain", "Studio Empire"], base: 60000,   inc: 350,  desc: "Popcorn pays the bills."},
+  {id: "startup",   names: ["Tech Startup", "Scale-up", "Tech Company", "Tech Giant"], base: 120000,  inc: 750,  desc: "Pre-revenue, very promising."},
+  {id: "construction", names: ["Builder Co.", "Construction Firm", "Development Group", "Skyline Developer"], base: 250000, inc: 1400, desc: "Houses, offices, stadiums."},
+  {id: "fund",      names: ["Hedge Fund", "Asset Manager", "Investment Bank", "Global Capital"], base: 1500000, inc: 6000, desc: "Other people's money, managed."}
 ];
+const ICONS = {lemon: "🍋", consult: "💼", shop: "🛒", franchise: "☕", cinema: "🎬", startup: "🚀", construction: "🏗️", fund: "📈", sedan: "🚗", lux: "🚙", sports: "🏎️", super: "🏎️", hyper: "🛸", studio: "🛏️", town: "🏘️", villa: "🏡", pent: "🌇", mansion: "🏰", island: "🏝️", suit: "👔", watch: "⌚", handbag: "👜", wine: "🍷", golf: "⛳", chef: "🍽️", art: "🖼️", diamond: "💍", famoff: "🏦", team: "🏟️", museum: "🏛️", apt: "🏢", retail: "🏬", ware: "📦", office: "🏙️", hotel: "🏨", tower: "🏗️", refinery: "🛢️", satellite: "📡", zap: "⚡", nova: "🌟", moon: "🌕", vault: "🥇", solara: "☀️", grid: "🔷"};
+const PROJECTS = {
+  lemon: [{name: "Summer festival stall", cost: 200, reward: 600, secs: 45, staff: 1}],
+  consult: [{name: "Client report", cost: 500, reward: 1800, secs: 60, staff: 1}],
+  shop: [{name: "Restock batch", cost: 3000, reward: 5000, secs: 60, staff: 2}, {name: "Flash sale", cost: 0, reward: 1500, secs: 30, staff: 1}],
+  franchise: [{name: "Open new location", cost: 30000, reward: 90000, secs: 240, staff: 3}],
+  cinema: [{name: "Screen a blockbuster", cost: 10000, reward: 30000, secs: 120, staff: 3}, {name: "Film festival", cost: 50000, reward: 200000, secs: 300, staff: 5}],
+  startup: [{name: "Ship a mobile app", cost: 20000, reward: 60000, secs: 180, staff: 3}, {name: "AI prototype", cost: 100000, reward: 400000, secs: 420, staff: 5}],
+  construction: [{name: "Residential build", cost: 100000, reward: 350000, secs: 300, staff: 4}, {name: "Stadium contract", cost: 800000, reward: 3500000, secs: 900, staff: 8}],
+  fund: [{name: "Big trade", cost: 1000000, reward: 1400000, secs: 600, staff: 6}]
+};
 const CARS = [
   {id: "sedan",  name: "Used Sedan",   cost: 8000,    mult: 0.02, desc: "Gets you to the meeting."},
   {id: "lux",    name: "Luxury Sedan", cost: 35000,   mult: 0.05, desc: "Leather seats, quiet engine."},
@@ -346,7 +391,9 @@ const ITEMS = [
   {id: "chef",    name: "Private Chef",        cost: 90000,   mult: 0.05,  desc: "Dinners where deals close."},
   {id: "art",     name: "Abstract Canvas",     cost: 250000,  mult: 0.07,  desc: "Bought for the investors."},
   {id: "diamond", name: "Diamond Ring",        cost: 600000,  mult: 0.08,  desc: "Sparkles across the boardroom."},
-  {id: "famoff",  name: "Family Office",       cost: 2500000, mult: 0.12,  desc: "Your own investment team."}
+  {id: "famoff",  name: "Family Office",       cost: 2500000, mult: 0.12,  desc: "Your own investment team."},
+  {id: "team",    name: "Pro Sports Team",     cost: 30000000,  mult: 0.2,  desc: "Fans, merch, and a stadium deal."},
+  {id: "museum",  name: "Private Museum",      cost: 150000000, mult: 0.35, desc: "Your collection, your name on the wall."}
 ];
 const ASSETS = [
   {id: "apt",    name: "Rental Apartment", base: 15000,    rent: 25,    desc: "Steady rent, occasional repairs."},
@@ -354,19 +401,23 @@ const ASSETS = [
   {id: "ware",   name: "Warehouse",        base: 500000,   rent: 600,   desc: "Boxes, pallets, predictable margins."},
   {id: "office", name: "Office Block",     base: 1400000,  rent: 1800,  desc: "Full of people on laptops."},
   {id: "hotel",  name: "Boutique Hotel",   base: 5000000,  rent: 7000,  desc: "Guests check out, cash checks in."},
-  {id: "tower",  name: "Skyscraper Floor", base: 12000000, rent: 18000, desc: "Your name on the lobby sign."}
+  {id: "tower",  name: "Skyscraper Floor", base: 12000000, rent: 18000, desc: "Your name on the lobby sign."},
+  {id: "refinery", name: "Oil Refinery",   base: 50000000,  rent: 70000,  desc: "Runs around the clock, smells like money."},
+  {id: "satellite", name: "Satellite Network", base: 400000000, rent: 600000, desc: "Everyone on Earth pays a little."}
 ];
 const COINS = [
-  {id: "zap",    sym: "ZAP",  name: "ZapCoin",    base: 12,  vol: 0.03},
-  {id: "nova",   sym: "NVA",  name: "Nova Token", base: 180, vol: 0.08},
-  {id: "moon",   sym: "MOON", name: "Moondog",    base: 4,   vol: 0.20},
-  {id: "vault",  sym: "VLT",  name: "VaultGold",  base: 900, vol: 0.01},
-  {id: "solara", sym: "SLR",  name: "Solara",     base: 60,  vol: 0.12},
-  {id: "grid",   sym: "GRD",  name: "GridChain",  base: 2.5, vol: 0.25}
+  {id: "zap",    sym: "ZAP",  name: "ZapCoin",    base: 12,  vol: 0.012},
+  {id: "nova",   sym: "NVA",  name: "Nova Token", base: 180, vol: 0.032},
+  {id: "moon",   sym: "MOON", name: "Moondog",    base: 4,   vol: 0.080},
+  {id: "vault",  sym: "VLT",  name: "VaultGold",  base: 900, vol: 0.004},
+  {id: "solara", sym: "SLR",  name: "Solara",     base: 60,  vol: 0.050},
+  {id: "grid",   sym: "GRD",  name: "GridChain",  base: 2.5, vol: 0.100}
 ];
 const LOANS_RATE_MIN = 0.006;
 const CARD_RATE_S = 0.0002;
 const LOAN_RATE_S = 0.0001;
+const TAX_RATE = 0.15;
+const TAX_WINDOW = 259200000;
 
 const EVENTS = [
   {t: "Client bonus pays out", f() { const a = Math.max(100, income() * 120); S.cash += a; S.earned += a; S.earnedBonus += a; log(`Client bonus paid ${money(a)}`, "good"); toast(`Client bonus: +${money(a)}`); }},
@@ -384,7 +435,11 @@ const ACH = [
   {id: "loan",   name: "Leveraged",       desc: "Take out a loan.",                    t: s => s.loansTaken >= 1,      r: 2500},
   {id: "black",  name: "Black Card",      desc: "Upgrade to a Black card.",            t: s => s.tier >= 3,            r: 100000},
   {id: "crypto", name: "Sharp Trader",    desc: "Realize $10,000 in crypto profit.",   t: s => s.realized >= 10000,    r: 20000},
-  {id: "mil",    name: "Millionaire",     desc: "Reach $1M net worth.",                t: () => netWorth() >= 1e6,     r: 50000}
+  {id: "mil",    name: "Millionaire",     desc: "Reach $1M net worth.",                t: () => netWorth() >= 1e6,     r: 50000},
+  {id: "bil",    name: "Billionaire",     desc: "Reach $1B net worth.",                t: () => netWorth() >= 1e9,     r: 5000000},
+  {id: "ipo",    name: "Going Public",    desc: "Take your company public.",           t: s => (s.shares || 0) >= 1,   r: 1000000},
+  {id: "found",  name: "Founder Card",    desc: "Reach the Founder card.",             t: s => s.tier >= 6,            r: 10000000},
+  {id: "sov",    name: "Sovereign",       desc: "Reach the Sovereign card.",           t: s => s.tier >= 7,            r: 50000000}
 ];
 
 let S = defaultState();
@@ -399,17 +454,17 @@ function defaultState() {
     cash: 0, card: 0, loan: 0, loansTaken: 0, autopay: false, tier: 0, pitch: 0,
     lifeSpent: 0, spent: 0, earned: 0, earnedTap: 0, earnedIncome: 0, earnedBonus: 0,
     interestCard: 0, interestLoan: 0, realized: 0, totalTaps: 0,
-    biz: {}, items: {}, assets: {}, car: null, home: null, coins, ach: {}, log: [], spendLog: [],
+    biz: {}, items: {}, assets: {}, car: null, home: null, shares: 0, taxDue: 0, taxDeadline: 0, taxPaid: 0, shut: false, level: {}, staff: {}, projs: [], upg: null, coins, ach: {}, log: [], spendLog: [],
     nextEvent: Date.now() + (60 + Math.random() * 60) * 1000, savedAt: Date.now()
   };
 }
 
 /* ---------- economy helpers ---------- */
-const statusMult = () => 1 + ITEMS.reduce((a, i) => a + (S.items[i.id] ? i.mult : 0), 0) + (CARS.find(c => c.id === S.car)?.mult || 0) + (HOMES.find(h => h.id === S.home)?.mult || 0);
+const statusMult = () => 1 + ITEMS.reduce((a, i) => a + (S.items[i.id] ? i.mult : 0), 0) + (CARS.find(c => c.id === S.car)?.mult || 0) + (HOMES.find(h => h.id === S.home)?.mult || 0) + (S.shares || 0) * 0.1;
 const bizCount = () => Object.values(S.biz).reduce((a, b) => a + b, 0);
-const rawBizInc = () => BIZ.reduce((a, b) => a + (S.biz[b.id] || 0) * b.inc, 0);
+const rawBizInc = () => BIZ.reduce((a, b) => a + (S.biz[b.id] || 0) * b.inc * Math.pow(2, ((S.level || {})[b.id] || 0)), 0);
 const rawAssetInc = () => ASSETS.reduce((a, x) => a + (S.assets[x.id] || 0) * x.rent, 0);
-const income = () => (rawBizInc() + rawAssetInc()) * statusMult();
+const income = () => ((S.shut ? 0 : rawBizInc()) + rawAssetInc()) * statusMult();
 const tapValue = () => (1 + 1.5 * S.pitch) * statusMult();
 const limit = () => TIERS[S.tier].limit;
 const avail = () => Math.max(0, limit() - S.card);
@@ -523,6 +578,7 @@ function buyCoin(id, amt) {
   if (!c || !st) return;
   if (!charge(amt, `Bought ${c.sym}`)) return;
   st.units += amt / st.price;
+  st.heat = (st.heat || 0) + 1;
   st.basis += amt;
 }
 
@@ -534,6 +590,7 @@ function sellCoin(id, frac) {
   const proceeds = units * st.price;
   const basisSold = st.basis * frac;
   st.units -= units;
+  st.heat = (st.heat || 0) + 1;
   st.basis -= basisSold;
   if (st.units < 1e-9) { st.units = 0; st.basis = 0; }
   S.cash += proceeds;
@@ -560,6 +617,76 @@ function repay(frac) {
   log(`Repaid loan ${money(amt)}`, "good");
 }
 
+function goPublic() {
+  const gain = Math.floor(Math.sqrt(netWorth() / 1e8));
+  if (gain < 1) { toast("You need at least $100M net worth to go public."); return; }
+  const fresh = defaultState();
+  fresh.shares = (S.shares || 0) + gain;
+  fresh.ach = S.ach;
+  fresh.log = S.log;
+  fresh.totalTaps = S.totalTaps;
+  fresh.earned = S.earned;
+  fresh.spent = S.spent;
+  S = fresh;
+  log(`Went public: +${gain} share(s), +${gain * 10}% income`, "good");
+  toast(`IPO complete. +${gain} share(s).`);
+}
+
+function fmtLeft(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  if (s >= 3600) return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function freeStaff(id) {
+  return (S.staff[id] || 0) - S.projs.filter(p => p.biz === id).reduce((a, p) => a + PROJECTS[id][p.idx].staff, 0);
+}
+
+function hire(id) {
+  const b = BIZ.find(x => x.id === id);
+  if (!b) return;
+  if ((S.biz[id] || 0) < 1) { toast("Buy this business first."); return; }
+  const st = S.staff[id] || 0;
+  const c = b.base * 0.5 * Math.pow(1.35, st);
+  if (!charge(c, `Hired staff for ${b.names[(S.level || {})[id] || 0]}`)) return;
+  S.staff[id] = st + 1;
+}
+
+function startUpgrade(id) {
+  const b = BIZ.find(x => x.id === id);
+  if (!b) return;
+  const lvl = (S.level || {})[id] || 0;
+  if (lvl >= 3) return;
+  if (S.upg) { toast("Another upgrade is already in progress."); return; }
+  if ((S.biz[id] || 0) < 25) { toast("Own 25 of this business to upgrade."); return; }
+  const c = b.base * 30 * (lvl + 1);
+  if (!charge(c, `Upgrade to ${b.names[lvl + 1]}`)) return;
+  S.upg = {id, endAt: Date.now() + 5 * 60000 * (lvl + 1)};
+  log(`Upgrading to ${b.names[lvl + 1]} (${5 * (lvl + 1)} min)`);
+}
+
+function startProj(biz, idx) {
+  const p = (PROJECTS[biz] || [])[idx];
+  if (!p) return;
+  if ((S.biz[biz] || 0) < 1) { toast("Buy this business first."); return; }
+  if (S.projs.some(x => x.biz === biz && x.idx === idx)) return;
+  if (freeStaff(biz) < p.staff) { toast(`Needs ${p.staff} free staff. Hire more.`); return; }
+  if (!charge(p.cost, p.name)) return;
+  S.projs.push({biz, idx, endAt: Date.now() + p.secs * 1000});
+  log(`Started project: ${p.name}`);
+}
+
+function payTax(frac) {
+  if (S.taxDue <= 0.01) { toast("No tax owed."); return; }
+  const amt = Math.min(S.taxDue * frac, S.cash);
+  if (amt <= 0) { toast("No cash to pay tax. Close deals or borrow first."); return; }
+  S.cash -= amt;
+  S.taxDue -= amt;
+  S.taxPaid += amt;
+  if (S.taxDue < 0.01) S.taxDue = 0;
+  log(`Paid tax ${money(amt)}`, "good");
+}
+
 function upgradeCard() {
   const next = TIERS[S.tier + 1];
   if (!next || S.lifeSpent < next.need) return;
@@ -573,6 +700,7 @@ function moveMarket() {
   for (const c of COINS) {
     const st = S.coins[c.id];
     st.ref = st.price;
+    st.heat = (st.heat || 0) * 0.85;
     const shock = (Math.random() * 2 - 1) * c.vol;
     st.price = st.price * (1 + shock) + (c.base - st.price) * 0.05;
     st.price = Math.min(Math.max(st.price, c.base * 0.08), c.base * 25);
@@ -610,16 +738,25 @@ function buildLists() {
   $("biz-list").innerHTML = BIZ.map(b => `
     <div class="row">
       <div class="info">
-        <div class="name">${b.name}<span class="count" id="bo-${b.id}">0</span></div>
-        <div class="desc">${b.desc} Pays <span id="bi-${b.id}">$0</span>/s each.</div>
+        <div class="name"><span class="e">${ICONS[b.id]}</span><span id="bn-${b.id}">${b.names[0]}</span><span class="count" id="bo-${b.id}">0</span><span class="count" id="bl-${b.id}">Lv 1</span></div>
+        <div class="desc">${b.desc} Pays <span id="bi-${b.id}">$0</span>/s each. <span id="bs-${b.id}">0 staff</span></div>
       </div>
-      <button class="btn" data-act="buyBiz" data-id="${b.id}" id="bb-${b.id}"><span>Buy</span> <small id="bc-${b.id}"></small></button>
-    </div>`).join("");
+      <div class="acts">
+        <button class="btn" data-act="buyBiz" data-id="${b.id}" id="bb-${b.id}"><span>Buy</span> <small id="bc-${b.id}"></small></button>
+        <button class="btn ghost" data-act="hire" data-id="${b.id}" id="bh-${b.id}">Hire <small id="bhc-${b.id}"></small></button>
+        <button class="btn ghost" data-act="upgBiz" data-id="${b.id}" id="bu-${b.id}">Upgrade</button>
+      </div>
+    </div>
+    <div class="projects">${(PROJECTS[b.id] || []).map((p, i) => `
+      <div class="row" style="padding:10px 0">
+        <div class="info"><div class="desc"><b>${p.name}</b> · ${money(p.cost)} in, ${money(p.reward)} back · ${Math.round(p.secs / 60 * 10) / 10} min · ${p.staff} staff</div><div class="small muted" id="pp-${b.id}-${i}">Ready</div></div>
+        <button class="btn ghost" data-act="startProj" data-biz="${b.id}" data-idx="${i}" id="pb-${b.id}-${i}">Start</button>
+      </div>`).join("")}</div>`).join("");
 
   $("item-list").innerHTML = ITEMS.map(i => `
     <div class="row">
       <div class="info">
-        <div class="name">${i.name}</div>
+        <div class="name"><span class="e">${ICONS[i.id]}</span>${i.name}</div>
         <div class="desc">${i.desc} Adds <b>+${Math.round(i.mult * 100)}%</b> to all income.</div>
       </div>
       <button class="btn" data-act="buyItem" data-id="${i.id}" id="ib-${i.id}"><span>Buy</span> <small>${money(i.cost)}</small></button>
@@ -628,7 +765,7 @@ function buildLists() {
   $("asset-list").innerHTML = ASSETS.map(a => `
     <div class="row">
       <div class="info">
-        <div class="name">${a.name}<span class="count" id="ao-${a.id}">0</span></div>
+        <div class="name"><span class="e">${ICONS[a.id]}</span>${a.name}<span class="count" id="ao-${a.id}">0</span></div>
         <div class="desc">${a.desc} Rent <b>$${a.rent}</b>/s each. Next costs <span id="ac-${a.id}"></span>.</div>
       </div>
       <div class="acts">
@@ -640,7 +777,7 @@ function buildLists() {
   $("car-list").innerHTML = CARS.map(c => `
     <div class="row">
       <div class="info">
-        <div class="name">${c.name}</div>
+        <div class="name"><span class="e">${ICONS[c.id]}</span>${c.name}</div>
         <div class="desc">${c.desc} Adds <b>+${Math.round(c.mult * 100)}%</b> to all income.</div>
       </div>
       <button class="btn" data-act="buyCar" data-id="${c.id}" id="cb-${c.id}">Buy</button>
@@ -649,7 +786,7 @@ function buildLists() {
   $("home-list").innerHTML = HOMES.map(h => `
     <div class="row">
       <div class="info">
-        <div class="name">${h.name}</div>
+        <div class="name"><span class="e">${ICONS[h.id]}</span>${h.name}</div>
         <div class="desc">${h.desc} Adds <b>+${Math.round(h.mult * 100)}%</b> to all income.</div>
       </div>
       <button class="btn" data-act="buyHome" data-id="${h.id}" id="hb-${h.id}">Buy</button>
@@ -659,7 +796,7 @@ function buildLists() {
     <div class="block">
       <div class="row" style="border:0;padding-top:0">
         <div class="info">
-          <div class="name">${c.name} <span class="muted small">${c.sym}</span></div>
+          <div class="name"><span class="e">${ICONS[c.id]}</span>${c.name} <span class="muted small">${c.sym}</span> <span class="badge" id="bd-${c.id}" style="display:none"></span></div>
           <div class="desc">Price <b class="num" id="cp-${c.id}">$0</b> <span class="small num" id="cch-${c.id}"></span></div>
         </div>
         <div class="info" style="text-align:right;flex:0 1 auto">
@@ -794,7 +931,7 @@ function render() {
     const n = S.biz[b.id] || 0;
     const c = bizCost(b);
     setText("bo-" + b.id, String(n));
-    setText("bi-" + b.id, money(b.inc * m));
+    setText("bi-" + b.id, money(b.inc * Math.pow(2, (S.level || {})[b.id] || 0) * m));
     setText("bc-" + b.id, money(c));
     setDisabled($("bb-" + b.id), c > av);
   }
@@ -809,6 +946,73 @@ function render() {
     setDisabled(btn, owned || i.cost > av);
   }
 
+  const gainNow = Math.floor(Math.sqrt(netWorth() / 1e8));
+  setText("ipo-info", `Shares: ${S.shares || 0}. Income bonus +${(S.shares || 0) * 10}%. Going public now gives +${gainNow} share(s).`);
+  setText("ipo-btn", gainNow >= 1 ? "Go public" : "Need $100M net worth");
+  setDisabled($("ipo-btn"), gainNow < 1);
+  // tax
+  {
+    const nowT = Date.now();
+    const owed = S.taxDue;
+    let msg;
+    if (owed <= 0.01) msg = "No tax owed. Business income is taxed at 15%.";
+    else {
+      const secs = Math.max(0, Math.ceil((S.taxDeadline - nowT) / 1000));
+      msg = `Owed ${money(owed)}. Due in ${Math.floor(secs / 86400)}d ${Math.floor((secs % 86400) / 3600)}h. ${S.shut ? "Businesses are closed until you pay." : "Pay before the timer ends or your businesses close."}`;
+    }
+    setText("tax-info", msg);
+    setDisabled($("tax-btn"), owed <= 0.01 || S.cash <= 0);
+    $("tab-biz").classList.toggle("closed", S.shut);
+    setText("l-tax", money(S.taxPaid));
+  }
+  // crypto hot and badges
+  {
+    const hc = COINS.map(c => ({c, st: S.coins[c.id]}));
+    const pop = hc.reduce((b, x) => (!b || (x.st.heat || 0) > (b.st.heat || 0) ? x : b), null);
+    const popOk = pop && (pop.st.heat || 0) >= 0.5;
+    const gains = hc.map(x => { const h = x.st.hist || [x.st.price]; const base = h[Math.max(0, h.length - 13)]; return {c: x.c, g: (x.st.price / base - 1) * 100}; });
+    const top = gains.reduce((b, x) => (!b || x.g > b.g ? x : b), null);
+    $("hot").innerHTML = `<div class="row" style="border:0;padding-top:0"><div class="info"><div class="desc">Popular: <b>${popOk ? pop.c.name : "none yet"}</b></div></div><div class="info" style="text-align:right;flex:0 1 auto"><div class="desc">Top gainer (1 min): <b class="${top && top.g >= 0 ? "good" : "bad"}">${top ? `${top.c.name} ${top.g >= 0 ? "+" : ""}${top.g.toFixed(1)}%` : "none"}</b></div></div></div>`;
+    for (const x of gains) {
+      const tags = [];
+      if (popOk && pop.c.id === x.c.id) tags.push("Popular");
+      if (top && top.c.id === x.c.id) tags.push("Top gainer");
+      const bd = $("bd-" + x.c.id);
+      if (bd) { bd.textContent = tags.join(" · "); bd.style.display = tags.length ? "" : "none"; bd.className = "badge " + (tags.includes("Popular") ? "pop" : "top"); }
+    }
+  }
+  // business operations
+  const nowB = Date.now();
+  for (const b of BIZ) {
+    const lvl = (S.level || {})[b.id] || 0;
+    const cnt = S.biz[b.id] || 0;
+    const st = S.staff[b.id] || 0;
+    const free = freeStaff(b.id);
+    setText("bn-" + b.id, b.names[lvl]);
+    setText("bl-" + b.id, "Lv " + (lvl + 1));
+    setText("bs-" + b.id, `${st} staff, ${free} free`);
+    const hc = b.base * 0.5 * Math.pow(1.35, st);
+    setText("bhc-" + b.id, money(hc));
+    setDisabled($("bh-" + b.id), cnt < 1 || hc > av);
+    const uc = b.base * 30 * (lvl + 1);
+    let ut;
+    if (lvl >= 3) ut = "Max level";
+    else if (S.upg && S.upg.id === b.id) ut = "Upgrading " + fmtLeft(S.upg.endAt - nowB);
+    else if (cnt < 25) ut = `Upgrade (${25 - cnt} more)`;
+    else ut = `Upgrade ${money(uc)}`;
+    setText("bu-" + b.id, ut);
+    setDisabled($("bu-" + b.id), lvl >= 3 || !!S.upg || cnt < 25 || uc > av);
+    (PROJECTS[b.id] || []).forEach((p, i) => {
+      const run = S.projs.find(x => x.biz === b.id && x.idx === i);
+      let status;
+      if (run) status = `Running, ${fmtLeft(run.endAt - nowB)} left`;
+      else if (cnt < 1) status = "Buy this business first";
+      else if (free < p.staff) status = `Needs ${p.staff} free staff`;
+      else status = "Ready";
+      setText("pp-" + b.id + "-" + i, status);
+      setDisabled($("pb-" + b.id + "-" + i), !!run || cnt < 1 || free < p.staff || p.cost > av);
+    });
+  }
   // car and home
   for (const c of CARS) {
     const owned = S.car === c.id;
@@ -914,6 +1118,11 @@ function act(a, d, el) {
     case "payAll": payCard(Infinity); break;
     case "autopay": S.autopay = !S.autopay; log(`Autopay ${S.autopay ? "on" : "off"}`); break;
     case "upgrade": upgradeCard(); break;
+    case "ipo": goPublic(); break;
+    case "payTax": payTax(Number(d.frac)); break;
+    case "hire": hire(d.id); break;
+    case "upgBiz": startUpgrade(d.id); break;
+    case "startProj": startProj(d.biz, Number(d.idx)); break;
     case "reset":
       if (!armedReset) {
         armedReset = true;
@@ -976,6 +1185,15 @@ function tick() {
   const dt = Math.min((now - last) / 1000, 1);
   last = now;
 
+  const bizRate = (S.shut ? 0 : rawBizInc() * statusMult()) * dt;
+  if (bizRate > 0) S.taxDue += bizRate * TAX_RATE;
+  if (S.taxDue > 0.01) {
+    if (!S.taxDeadline) S.taxDeadline = now + TAX_WINDOW;
+    if (!S.shut && now >= S.taxDeadline) { S.shut = true; log("Tax unpaid. All businesses are closed until you pay.", "bad"); toast("Tax unpaid. Businesses closed."); }
+  } else {
+    S.taxDeadline = 0; S.taxDue = 0;
+    if (S.shut) { S.shut = false; log("Tax cleared. Businesses reopen.", "good"); toast("Businesses reopened."); }
+  }
   const inc = income() * dt;
   if (inc > 0) { S.cash += inc; S.earned += inc; S.earnedIncome += inc; }
 
@@ -986,13 +1204,32 @@ function tick() {
 
   if (S.autopay && S.card > 0 && S.cash > 0) payCard(Infinity, true);
 
-  if (now - (S.lastMarket || 0) >= 30000) { S.lastMarket = now; moveMarket(); }
+  if (now - (S.lastMarket || 0) >= 5000) { S.lastMarket = now; moveMarket(); }
 
   if (now >= S.nextEvent) {
     runEvent();
     S.nextEvent = now + (60 + Math.random() * 90) * 1000;
   }
 
+  if (S.upg && now >= S.upg.endAt) {
+    const id = S.upg.id;
+    S.level[id] = ((S.level || {})[id] || 0) + 1;
+    S.upg = null;
+    const b = BIZ.find(x => x.id === id);
+    log(`Upgrade complete: ${b.names[S.level[id]]}`, "good");
+    toast(`Upgraded to ${b.names[S.level[id]]}`);
+  }
+  S.projs = S.projs.filter(p => {
+    if (now < p.endAt) return true;
+    const pr = PROJECTS[p.biz][p.idx];
+    S.cash += pr.reward; S.earned += pr.reward; S.earnedIncome += pr.reward;
+    log(`${pr.name} finished: +${money(pr.reward)}`, "good");
+    toast(`${pr.name}: +${money(pr.reward)}`);
+    return false;
+  });
+  let wage = 0;
+  for (const b of BIZ) wage += (S.staff[b.id] || 0) * b.base * 0.0005;
+  if (wage > 0 && S.cash > 0) S.cash = Math.max(0, S.cash - wage * dt);
   checkAchievements();
   render();
 
